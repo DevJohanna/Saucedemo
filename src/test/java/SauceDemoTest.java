@@ -4,15 +4,26 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import java.time.Duration;
 
 
 public class SauceDemoTest {
     WebDriver driver;
+    WebDriverWait wait;
 
     @BeforeEach
     void setUp() {
         driver = new ChromeDriver();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
         driver.get("https://www.saucedemo.com/");
+
+        //väntar tills usernamefältet finns innan testerna startar
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.id("user-name"))
+        );
     }
 
    @AfterEach
@@ -24,7 +35,9 @@ public class SauceDemoTest {
 
     @Test
     void loginSuccess() {
-        driver.findElement(By.id("user-name")).sendKeys("standard_user");
+
+        wait.until(
+        ExpectedConditions.visibilityOfElementLocated(By.id("user-name"))).sendKeys("standard_user");
         driver.findElement(By.id("password")).sendKeys("secret_sauce");
         driver.findElement(By.id("login-button")).click();
 
@@ -33,7 +46,8 @@ public class SauceDemoTest {
 
     @Test
     void loginFailUsername() {
-        driver.findElement(By.id("user-name")).sendKeys("Johanna");
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("user-name"))).sendKeys("Johanna");
         driver.findElement(By.id("password")).sendKeys("secret_sauce");
         driver.findElement(By.id("login-button")).click();
 
@@ -43,7 +57,7 @@ public class SauceDemoTest {
 
     @Test
     void loginFailPassword() {
-        driver.findElement(By.id("user-name")).sendKeys("standard_user");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("user-name"))).sendKeys("standard_user");
         driver.findElement(By.id("password")).sendKeys("Johanna");
         driver.findElement(By.id("login-button")).click();
 
